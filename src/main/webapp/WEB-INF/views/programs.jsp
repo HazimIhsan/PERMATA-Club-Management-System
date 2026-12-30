@@ -5,28 +5,28 @@
 <div class="page-header">
     <div>
         <h2>UC-02: Manage &amp; Monitor Programs</h2>
-        <p>Create program proposals, branch annual workspaces from past editions, and track program-scoped RBAC &amp; task progress.</p>
+        <p>Create and edit program proposals, branch annual workspaces from past program groups, and manage workspace roles, tasks, and progress in <code>permata_db</code>.</p>
     </div>
-    <span class="badge badge-role">Actors: Exco · High Committee · UMT Club Advisor</span>
+    <span class="badge badge-role">Authorized Roles: High Committee · Executive Committee (Exco)</span>
 </div>
 
 <div class="grid-2col">
-    <!-- Left Column: Program Group Workspaces + "Create Branch from Past Edition" -->
+    <!-- Left Column: Program Group Workspaces + Year-to-Year Branching -->
     <div>
         <section class="card">
             <div class="card-header">
                 <h3>Program Group Workspaces</h3>
-                <span class="muted-text">Select any workspace to inspect tasks, RBAC scope &amp; Advisor review</span>
+                <span class="muted-text">Select any workspace to edit program details, tasks &amp; progress</span>
             </div>
             <div class="table-wrap">
                 <table class="data-table">
                     <thead>
                     <tr>
                         <th>Workspace / Edition</th>
-                        <th>Lineage</th>
+                        <th>Branch Lineage</th>
                         <th>Progress</th>
                         <th>Status</th>
-                        <th>Workspace</th>
+                        <th>Action</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -40,14 +40,14 @@
                             </td>
                             <td>
                                 <c:choose>
-                                    <c:when test="${not empty pg.branchedFromGroupId}">
-                                        <span class="badge badge-branch">Branched from <c:out value="${pg.branchedFromGroupId}"/></span>
+                                    <c:when test="${not empty pg.parentGroupId}">
+                                        <span class="badge badge-branch">parent: <c:out value="${pg.parentGroupId}"/></span>
                                     </c:when>
                                     <c:when test="${pg.editionYear < 2026}">
-                                        <span class="badge badge-neutral">Past Edition Reference</span>
+                                        <span class="badge badge-neutral">Past Reference Group</span>
                                     </c:when>
                                     <c:otherwise>
-                                        <span class="badge badge-neutral">New Program Group</span>
+                                        <span class="badge badge-neutral">Root Program Group</span>
                                     </c:otherwise>
                                 </c:choose>
                             </td>
@@ -61,7 +61,7 @@
                             </td>
                             <td>
                                 <c:choose>
-                                    <c:when test="${pg.workspaceStatus == 'Active Workspace' or pg.workspaceStatus == 'Active Workspace (Branched)'}">
+                                    <c:when test="${pg.workspaceStatus == 'Active Workspace'}">
                                         <span class="badge badge-approved"><c:out value="${pg.workspaceStatus}"/></span>
                                     </c:when>
                                     <c:when test="${pg.workspaceStatus == 'Revision Required'}">
@@ -86,45 +86,67 @@
             </div>
         </section>
 
-        <!-- Annual Continuity Feature: Create Branch from Past Edition -->
+        <!-- Annual Continuity Feature: Branch from a Past Program Group (parent_group_id) -->
         <section class="card">
             <div class="card-header">
-                <h3>Annual Continuity: Create Branch from Past Edition</h3>
-                <span class="badge badge-branch">Repeating Program Flow</span>
+                <h3>Annual Continuity: Branch from Past Program Group</h3>
+                <span class="badge badge-branch">parent_group_id Link</span>
             </div>
             <div class="card-body">
                 <p class="muted-text" style="margin-top:0;">
-                    Matches UC-02 Activity Diagram (<em>"Repeating (annual) program? &rarr; Select prior-year program group &rarr; Create branch group"</em>)
-                    by linking historical post-mortems and checklists as read-only reference.
+                    Creates a new Program Group workspace linked via <code>parent_group_id</code> to a prior edition and submits its new program proposal for Club Advisor review.
                 </p>
                 <form method="post" action="${pageContext.request.contextPath}/uc/programs">
                     <input type="hidden" name="action" value="branchPastEdition">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label for="priorGroupSelect">Prior-Year Program Group</label>
-                            <select id="priorGroupSelect" name="priorGroupId" class="form-control">
+                            <label for="priorGroupSelect">Parent Program Group *</label>
+                            <select id="priorGroupSelect" name="priorGroupId" class="form-control" required>
                                 <c:forEach var="pastPg" items="${pastProgramGroups}">
                                     <option value="${pastPg.groupId}">
-                                        <c:out value="${pastPg.groupId}"/> — <c:out value="${pastPg.groupName}"/>
+                                        <c:out value="${pastPg.groupId}"/> (<c:out value="${pastPg.editionYear}"/>) — <c:out value="${pastPg.groupName}"/>
                                     </option>
                                 </c:forEach>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="newEditionTitleInput">New 2026 Branched Edition Title</label>
+                            <label for="newEditionTitleInput">New Branched Edition Title</label>
                             <input type="text" id="newEditionTitleInput" name="newEditionTitle" class="form-control"
                                    placeholder="e.g., PERMATA E-Sports & GameDev Cup 2026">
                         </div>
                     </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="branchDateInput">Target Event Date</label>
+                            <input type="date" id="branchDateInput" name="branchDate" class="form-control" value="2026-12-18">
+                        </div>
+                        <div class="form-group">
+                            <label for="branchVenueInput">Target Venue</label>
+                            <input type="text" id="branchVenueInput" name="branchVenue" class="form-control"
+                                   placeholder="Leave blank to inherit parent venue">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="branchBudgetInput">Estimated Budget (RM)</label>
+                            <input type="number" step="0.01" min="0" id="branchBudgetInput" name="branchBudgetRm"
+                                   class="form-control" placeholder="Leave blank to inherit parent budget">
+                        </div>
+                        <div class="form-group">
+                            <label for="branchCapInput">Participant Capacity</label>
+                            <input type="number" min="1" id="branchCapInput" name="branchCapacity"
+                                   class="form-control" placeholder="Leave blank to inherit parent capacity">
+                        </div>
+                    </div>
                     <button type="submit" class="btn btn-navy">
-                        Create Branch from Past Edition (Mock)
+                        Create Branched Workspace &amp; Submit Proposal
                     </button>
                 </form>
             </div>
         </section>
     </div>
 
-    <!-- Right Column: Create Program Proposal Form -->
+    <!-- Right Column: Create New Program Proposal Form -->
     <section class="card">
         <div class="card-header">
             <h3>Create New Program Proposal</h3>
@@ -146,15 +168,15 @@
                         <input type="date" id="progDateInput" name="date" class="form-control" value="2026-12-12" required>
                     </div>
                     <div class="form-group">
-                        <label for="progTimeInput">Time</label>
+                        <label for="progTimeInput">Event Time</label>
                         <input type="text" id="progTimeInput" name="time" class="form-control" value="09:00 AM - 04:30 PM">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="progVenueInput">Venue (UMT Campus / External) *</label>
+                    <label for="progVenueInput">Venue *</label>
                     <input type="text" id="progVenueInput" name="venue" class="form-control"
-                           placeholder="e.g., Makmal Komputer 2, FSKM UMT" required>
+                           placeholder="e.g., Computer Lab 2, FSKM UMT" required>
                 </div>
 
                 <div class="form-grid">
@@ -164,8 +186,8 @@
                                class="form-control" value="1500.00" required>
                     </div>
                     <div class="form-group">
-                        <label for="progCapInput">Participant Capacity</label>
-                        <input type="number" min="5" id="progCapInput" name="capacity"
+                        <label for="progCapInput">Participant Capacity *</label>
+                        <input type="number" min="1" id="progCapInput" name="capacity"
                                class="form-control" value="80" required>
                     </div>
                 </div>
@@ -174,17 +196,17 @@
                     <label for="repeatingSelect">Program Continuity Type</label>
                     <select id="repeatingSelect" name="repeatingAnnual" class="form-control"
                             onchange="togglePriorEditionSelect(this)">
-                        <option value="no">New Program (Initialize fresh Program Group)</option>
-                        <option value="yes">Repeating Annual Program (Link prior-year reference)</option>
+                        <option value="no">New Program (Initialize root Program Group)</option>
+                        <option value="yes">Repeating Annual Program (Link parent_group_id reference)</option>
                     </select>
                 </div>
 
                 <div class="form-group" id="priorEditionGroupWrap" style="display:none;">
-                    <label for="createPriorRefSelect">Reference Prior-Year Program Group</label>
+                    <label for="createPriorRefSelect">Reference Parent Program Group</label>
                     <select id="createPriorRefSelect" name="priorProgramGroupId" class="form-control">
                         <c:forEach var="pastPg" items="${pastProgramGroups}">
                             <option value="${pastPg.groupId}">
-                                <c:out value="${pastPg.groupId}"/> — <c:out value="${pastPg.groupName}"/>
+                                <c:out value="${pastPg.groupId}"/> (<c:out value="${pastPg.editionYear}"/>) — <c:out value="${pastPg.groupName}"/>
                             </option>
                         </c:forEach>
                     </select>
@@ -193,19 +215,19 @@
                 <div class="form-group">
                     <label for="progObjInput">Objectives &amp; Scope Summary *</label>
                     <textarea id="progObjInput" name="objectives" class="form-control"
-                              placeholder="State key learning outcomes, target FSKM students, and expected deliverables..."
+                              placeholder="State key learning outcomes, target students, and expected deliverables..."
                               required></textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary" style="width:100%;">
-                    Submit Program Proposal for Advisor Approval
+                    Submit Program Proposal for Club Advisor Approval
                 </button>
             </form>
         </div>
     </section>
 </div>
 
-<!-- Selected Program Group Workspace Inspector (RBAC Scope Preview + Task/Progress + Updates + Advisor Review) -->
+<!-- Selected Program Group Workspace Inspector (Edit Program + Lineage + Scoped Roles + Tasks/Progress + Updates) -->
 <c:if test="${not empty selectedGroup}">
     <section class="card" id="workspace-panel">
         <div class="card-header">
@@ -216,50 +238,159 @@
                 </h3>
                 <c:if test="${not empty selectedGroup.branchedFromLabel}">
                     <span class="muted-text">
-                        Reference Lineage: Branched from <strong><c:out value="${selectedGroup.branchedFromLabel}"/></strong>
+                        Branch Lineage (<code>parent_group_id</code>): <strong><c:out value="${selectedGroup.branchedFromLabel}"/></strong>
                     </span>
                 </c:if>
             </div>
-            <div>
-                <span class="badge badge-role">Completion: <c:out value="${selectedGroup.progressPercent}"/>%</span>
+            <div class="inline-actions">
+                <span class="badge badge-role">Progress: <c:out value="${selectedGroup.progressPercent}"/>%</span>
             </div>
         </div>
 
         <div class="card-body">
-            <!-- Linked Program Proposal Summary & Club Advisor Approval Controls -->
+            <!-- Linked Program Proposal Status Banner -->
             <c:if test="${not empty selectedProgram}">
                 <div class="banner banner-info" style="flex-wrap:wrap;">
                     <div>
-                        <strong>Proposal Status (<c:out value="${selectedProgram.programId}"/>):</strong>
+                        <strong>Program (<c:out value="${selectedProgram.programId}"/>) Approval Status:</strong>
                         <c:out value="${selectedProgram.approvalStatus}"/> ·
-                        Date: <c:out value="${selectedProgram.date}"/> ·
-                        Venue: <c:out value="${selectedProgram.venue}"/> ·
-                        Budget: RM <c:out value="${selectedProgram.budgetRm}"/> ·
-                        <em>Advisor Note: "<c:out value="${selectedProgram.advisorFeedback}"/>"</em>
+                        Member Registration:
+                        <strong><c:out value="${selectedProgram.openForRegistration ? 'OPEN' : 'CLOSED'}"/></strong> ·
+                        Registered: <strong><c:out value="${selectedProgram.registeredCount}"/> / <c:out value="${selectedProgram.capacity}"/></strong><br>
+                        <span><strong>Club Advisor Remarks:</strong> <c:out value="${not empty selectedProgram.advisorFeedback ? selectedProgram.advisorFeedback : 'None recorded yet.'}"/></span>
                     </div>
+                    <span class="badge badge-neutral">Reviewed by Club Advisor Role (/uc/advisor-reviews)</span>
+                </div>
+            </c:if>
 
-                    <form method="post" action="${pageContext.request.contextPath}/uc/programs" class="inline-actions">
-                        <input type="hidden" name="action" value="advisorReview">
-                        <input type="hidden" name="programId" value="${selectedProgram.programId}">
-                        <input type="text" name="advisorFeedback" class="form-control"
-                               style="width:220px; padding:5px 8px; font-size:12px;"
-                               placeholder="Advisor review comment / reason">
-                        <button type="submit" name="decision" value="approve" class="btn btn-success btn-sm">
-                            Advisor Approve
-                        </button>
-                        <button type="submit" name="decision" value="reject" class="btn btn-danger btn-sm">
-                            Advisor Reject
-                        </button>
-                    </form>
+            <!-- Parent Program Group Reference Card (if branched via parent_group_id) -->
+            <c:if test="${not empty parentReferenceGroup}">
+                <div class="banner" style="background:#faf5ff; border:1px solid #d8b4fe; color:#581c87; flex-wrap:wrap;">
+                    <div>
+                        <strong>Referenced Parent Workspace (<c:out value="${parentReferenceGroup.groupId}"/>):</strong>
+                        <c:out value="${parentReferenceGroup.groupName}"/> ·
+                        Edition <c:out value="${parentReferenceGroup.editionYear}"/> ·
+                        Prior Lead: <c:out value="${parentReferenceGroup.leadDirector}"/>
+                        <c:if test="${not empty parentReferenceGroup.updates}">
+                            <br><span style="font-size:12.5px;">Latest Parent Handover Note:
+                            "<c:out value="${parentReferenceGroup.updates[0].message}"/>"
+                            (<c:out value="${parentReferenceGroup.updates[0].attachmentName}"/>)</span>
+                        </c:if>
+                    </div>
+                    <a href="${pageContext.request.contextPath}/uc/programs?groupId=${parentReferenceGroup.groupId}#workspace-panel"
+                       class="btn btn-outline btn-sm">Inspect Parent Group</a>
+                </div>
+            </c:if>
+
+            <!-- Edit Selected Program Card -->
+            <c:if test="${not empty selectedProgram}">
+                <div class="card" id="edit-program-panel" style="margin-bottom:18px;">
+                    <div class="card-header">
+                        <h3>Edit Program Details (<c:out value="${selectedProgram.programId}"/>)</h3>
+                        <c:choose>
+                            <c:when test="${selectedProgram.approvalStatus == 'Approved'}">
+                                <span class="badge badge-approved">Approved</span>
+                            </c:when>
+                            <c:when test="${selectedProgram.approvalStatus == 'Rejected'}">
+                                <span class="badge badge-rejected">Rejected — Revise &amp; Resubmit Below</span>
+                            </c:when>
+                            <c:otherwise>
+                                <span class="badge badge-pending"><c:out value="${selectedProgram.approvalStatus}"/></span>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="${pageContext.request.contextPath}/uc/programs">
+                            <input type="hidden" name="action" value="updateProgram">
+                            <input type="hidden" name="programId" value="${selectedProgram.programId}">
+                            <input type="hidden" name="groupId" value="${selectedGroup.groupId}">
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Program Title *</label>
+                                    <input type="text" name="title" class="form-control"
+                                           value="<c:out value='${selectedProgram.title}'/>" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Venue *</label>
+                                    <input type="text" name="venue" class="form-control"
+                                           value="<c:out value='${selectedProgram.venue}'/>" required>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Event Date *</label>
+                                    <input type="date" name="date" class="form-control"
+                                           value="<c:out value='${selectedProgram.date}'/>" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Event Time</label>
+                                    <input type="text" name="time" class="form-control"
+                                           value="<c:out value='${selectedProgram.time}'/>">
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Estimated Budget (RM) *</label>
+                                    <input type="number" step="0.01" min="0" name="budgetRm" class="form-control"
+                                           value="<c:out value='${selectedProgram.formattedBudget}'/>" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Participant Capacity * (Confirmed: <c:out value="${selectedProgram.registeredCount}"/>)</label>
+                                    <input type="number" min="1" name="capacity" class="form-control"
+                                           value="<c:out value='${selectedProgram.capacity}'/>" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Objectives &amp; Scope Summary *</label>
+                                <textarea name="objectives" class="form-control" required><c:out value="${selectedProgram.objectives}"/></textarea>
+                            </div>
+
+                            <div class="form-grid">
+                                <c:choose>
+                                    <c:when test="${selectedProgram.approvalStatus == 'Approved'}">
+                                        <div class="form-group">
+                                            <label>Member Registration Window</label>
+                                            <select name="registrationOpen" class="form-control">
+                                                <option value="yes" <c:if test="${selectedProgram.registrationOpen}">selected</c:if>>
+                                                    Open for Member Registration (UC-03)
+                                                </option>
+                                                <option value="no" <c:if test="${not selectedProgram.registrationOpen}">selected</c:if>>
+                                                    Closed for Member Registration
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <div class="form-group">
+                                            <label>Proposal Submission Action</label>
+                                            <select name="resubmitToAdvisor" class="form-control">
+                                                <option value="yes">Save &amp; Resubmit Proposal for Club Advisor Review</option>
+                                                <option value="no">Save Draft Changes Only</option>
+                                            </select>
+                                        </div>
+                                    </c:otherwise>
+                                </c:choose>
+                                <div class="form-group" style="display:flex; align-items:flex-end;">
+                                    <button type="submit" class="btn btn-primary" style="width:100%;">
+                                        Save Program Changes
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </c:if>
 
             <div class="grid-equal">
-                <!-- Sub-panel 1: Program-Level RBAC Scope Preview -->
+                <!-- Sub-panel 1: Program-Level RBAC Role Assignments -->
                 <div class="card" style="margin-bottom:0;">
                     <div class="card-header">
-                        <h3>Program-Level RBAC Scope Preview</h3>
-                        <span class="muted-text">Scoped strictly to <c:out value="${selectedGroup.groupId}"/></span>
+                        <h3>Workspace Committee Roles</h3>
+                        <span class="muted-text">Scoped to <c:out value="${selectedGroup.groupId}"/></span>
                     </div>
                     <div class="table-wrap">
                         <table class="data-table">
@@ -300,7 +431,7 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>Program Role Title</label>
+                                    <label>Program Role Title *</label>
                                     <input type="text" name="programRole" class="form-control"
                                            placeholder="e.g., Logistics & Venue Lead" required>
                                 </div>
@@ -308,16 +439,16 @@
                             <div class="form-group">
                                 <label>Workspace Permission Scope</label>
                                 <input type="text" name="permissionScope" class="form-control"
-                                       value="Task Checklist, Equipment & Venue Upload Scope">
+                                       value="Task Checklist, Equipment & Venue Logistics Scope">
                             </div>
                             <button type="submit" class="btn btn-outline btn-sm">
-                                + Assign Scoped Program Role (Mock)
+                                + Assign Scoped Program Role
                             </button>
                         </form>
                     </div>
                 </div>
 
-                <!-- Sub-panel 2: Task & Progress Preview -->
+                <!-- Sub-panel 2: Workspace Tasks & Automatic Progress Recalculation -->
                 <div class="card" style="margin-bottom:0;">
                     <div class="card-header">
                         <h3>Workspace Tasks &amp; Progress (<c:out value="${selectedGroup.progressPercent}"/>%)</h3>
@@ -331,10 +462,10 @@
                         <table class="data-table">
                             <thead>
                             <tr>
-                                <th>Task</th>
+                                <th>Task Deliverable</th>
                                 <th>Assigned Role</th>
                                 <th>Due Date</th>
-                                <th>Status</th>
+                                <th>Status / Update</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -347,14 +478,20 @@
                                     <td><c:out value="${tsk.assignedRole}"/></td>
                                     <td><c:out value="${tsk.dueDate}"/></td>
                                     <td>
-                                        <c:choose>
-                                            <c:when test="${tsk.status == 'Completed'}">
-                                                <span class="badge badge-approved">Completed</span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="badge badge-pending"><c:out value="${tsk.status}"/></span>
-                                            </c:otherwise>
-                                        </c:choose>
+                                        <form method="post" action="${pageContext.request.contextPath}/uc/programs" class="inline-actions" style="margin:0;">
+                                            <input type="hidden" name="action" value="updateTaskStatus">
+                                            <input type="hidden" name="groupId" value="${selectedGroup.groupId}">
+                                            <input type="hidden" name="taskId" value="${tsk.taskId}">
+                                            <select name="status" class="form-control" style="width:122px; padding:4px 6px; font-size:12px;"
+                                                    onchange="this.form.submit()">
+                                                <option value="Pending" <c:if test="${tsk.status == 'Pending'}">selected</c:if>>Pending</option>
+                                                <option value="In Progress" <c:if test="${tsk.status == 'In Progress'}">selected</c:if>>In Progress</option>
+                                                <option value="Completed" <c:if test="${tsk.status == 'Completed'}">selected</c:if>>Completed</option>
+                                            </select>
+                                            <noscript>
+                                                <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                                            </noscript>
+                                        </form>
                                     </td>
                                 </tr>
                             </c:forEach>
@@ -366,9 +503,9 @@
                             <input type="hidden" name="action" value="assignWorkspaceTask">
                             <input type="hidden" name="groupId" value="${selectedGroup.groupId}">
                             <div class="form-group">
-                                <label>New Task Deliverable</label>
+                                <label>New Task Deliverable *</label>
                                 <input type="text" name="taskTitle" class="form-control"
-                                       placeholder="e.g., Confirm HEPA Banner Printing & QR Check-in" required>
+                                       placeholder="e.g., Finalize Banner Printing & QR Check-in Sheet" required>
                             </div>
                             <div class="form-grid">
                                 <div class="form-group">
@@ -377,36 +514,44 @@
                                            value="Multimedia & Technical Lead">
                                 </div>
                                 <div class="form-group">
-                                    <label>Due Date</label>
+                                    <label>Due Date *</label>
                                     <input type="date" name="dueDate" class="form-control" value="2026-11-10" required>
                                 </div>
                             </div>
+                            <div class="form-group">
+                                <label>Initial Status</label>
+                                <select name="status" class="form-control">
+                                    <option value="Pending">Pending (0%)</option>
+                                    <option value="In Progress" selected>In Progress (50%)</option>
+                                    <option value="Completed">Completed (100%)</option>
+                                </select>
+                            </div>
                             <button type="submit" class="btn btn-outline btn-sm">
-                                + Assign Task to Role (Mock)
+                                + Add Workspace Task &amp; Recalculate Progress
                             </button>
                         </form>
                     </div>
                 </div>
             </div>
 
-            <!-- Sub-panel 3: Workspace Activity Updates & File/Photo Upload Placeholder -->
+            <!-- Sub-panel 3: Workspace Activity Updates & Reference Attachments -->
             <div class="card" style="margin-top:18px; margin-bottom:0;">
                 <div class="card-header">
-                    <h3>Workspace Updates &amp; File / Photo Attachments (Mock Feed)</h3>
+                    <h3>Workspace Activity Updates &amp; Attachment References</h3>
                 </div>
                 <div class="card-body">
                     <form method="post" action="${pageContext.request.contextPath}/uc/programs" class="filter-bar" style="margin-bottom:14px;">
                         <input type="hidden" name="action" value="postWorkspaceUpdate">
                         <input type="hidden" name="groupId" value="${selectedGroup.groupId}">
                         <div class="form-group" style="flex:2;">
-                            <label>Progress Update Note</label>
+                            <label>Progress Update Note *</label>
                             <input type="text" name="updateMessage" class="form-control"
-                                   placeholder="Post committee update or milestone note..." required>
+                                   placeholder="Post committee milestone or logistics update..." required>
                         </div>
                         <div class="form-group" style="flex:1;">
-                            <label>Attachment Filename (Dummy)</label>
+                            <label>Reference Attachment Name</label>
                             <input type="text" name="attachmentName" class="form-control"
-                                   placeholder="e.g., Venue_Setup_Photo.jpg">
+                                   placeholder="e.g., Venue_Confirmation.pdf">
                         </div>
                         <button type="submit" class="btn btn-primary">Post Update</button>
                     </form>
@@ -418,7 +563,7 @@
                                 <th>Timestamp</th>
                                 <th>Posted By</th>
                                 <th>Update Summary</th>
-                                <th>Mock Attachment</th>
+                                <th>Attachment Reference</th>
                             </tr>
                             </thead>
                             <tbody>

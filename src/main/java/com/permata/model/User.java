@@ -3,7 +3,7 @@ package com.permata.model;
 import java.io.Serializable;
 
 /**
- * Plain JavaBean representing a PERMATA club member, committee officer, or UMT Club Advisor.
+ * Plain JavaBean representing a PERMATA club member, committee officer, or Club Advisor.
  */
 public class User implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -31,44 +31,69 @@ public class User implements Serializable {
         this.email = email;
         this.password = password;
         this.facultyProgram = facultyProgram;
-        this.roleCode = roleCode;
-        this.roleLabel = RoleScope.labelForRole(roleCode);
+        this.roleCode = RoleScope.normalizeRoleCode(roleCode);
+        this.roleLabel = RoleScope.labelForRole(this.roleCode);
         this.clubPosition = clubPosition;
         this.scopeSummary = scopeSummary;
         this.advisorApprovalStatus = advisorApprovalStatus;
         this.presetDemoAccount = presetDemoAccount;
     }
 
+    public boolean isHighCommittee() {
+        return RoleScope.ROLE_HIGH_COMMITTEE.equalsIgnoreCase(RoleScope.normalizeRoleCode(roleCode));
+    }
+
+    public boolean isCommittee() {
+        return RoleScope.ROLE_COMMITTEE.equalsIgnoreCase(RoleScope.normalizeRoleCode(roleCode));
+    }
+
+    public boolean isClubAdvisor() {
+        return RoleScope.ROLE_CLUB_ADVISOR.equalsIgnoreCase(RoleScope.normalizeRoleCode(roleCode));
+    }
+
     public boolean isAdmin() {
-        return RoleScope.ROLE_ADMIN.equalsIgnoreCase(roleCode);
+        return isHighCommittee();
     }
 
     public boolean isExco() {
-        return RoleScope.ROLE_EXCO.equalsIgnoreCase(roleCode);
+        return isCommittee();
     }
 
     /**
-     * High Committee (Admin) inherits Executive Committee (Exco) privileges
-     * as modelled in the PERMATA Use Case Diagram.
+     * Returns true ONLY for HIGH_COMMITTEE and COMMITTEE/EXCO roles.
      */
     public boolean isExcoOrAdmin() {
-        return isAdmin() || isExco();
+        return isHighCommittee() || isCommittee();
+    }
+
+    public boolean isCommitteeOrHighCommittee() {
+        return isExcoOrAdmin();
     }
 
     public boolean isAdvisor() {
-        return RoleScope.ROLE_ADVISOR.equalsIgnoreCase(roleCode);
+        return isClubAdvisor();
     }
 
     public boolean isMember() {
-        return RoleScope.ROLE_MEMBER.equalsIgnoreCase(roleCode);
+        return RoleScope.ROLE_MEMBER.equalsIgnoreCase(RoleScope.normalizeRoleCode(roleCode));
     }
 
+    /**
+     * Strictly restricted to HIGH_COMMITTEE and COMMITTEE/EXCO per UC-02 RBAC policy.
+     */
     public boolean isCanManagePrograms() {
-        return isExcoOrAdmin() || isAdvisor();
+        return isExcoOrAdmin();
+    }
+
+    /**
+     * Strictly restricted to CLUB_ADVISOR for dedicated proposal review decisions.
+     */
+    public boolean isCanReviewProposals() {
+        return isClubAdvisor();
     }
 
     public boolean isCanManageDocs() {
-        return isExcoOrAdmin() || isAdvisor();
+        return isExcoOrAdmin() || isClubAdvisor();
     }
 
     public String getUserId() {
@@ -116,8 +141,8 @@ public class User implements Serializable {
     }
 
     public void setRoleCode(String roleCode) {
-        this.roleCode = roleCode;
-        this.roleLabel = RoleScope.labelForRole(roleCode);
+        this.roleCode = RoleScope.normalizeRoleCode(roleCode);
+        this.roleLabel = RoleScope.labelForRole(this.roleCode);
     }
 
     public String getRoleLabel() {

@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
          version="4.0">
 
-    <display-name>PERMATA Club Management System — 30% Prototype (UMT)</display-name>
+    <display-name>PERMATA Club Management System</display-name>
 
     <!-- Strict MVC Guard: Forbid raw Java scriptlets (<% ... %>) in all JSP Views -->
     <jsp-config>
@@ -16,12 +16,12 @@
         </jsp-property-group>
     </jsp-config>
 
-    <!-- Session Timeout (60 minutes for demo walkthroughs) -->
+    <!-- Session Timeout (60 minutes) -->
     <session-config>
         <session-timeout>60</session-timeout>
     </session-config>
 
-    <!-- Authentication & UTF-8 Request Guard Filter -->
+    <!-- Authentication, RBAC & UTF-8 Request Guard Filter -->
     <filter>
         <filter-name>AuthFilter</filter-name>
         <filter-class>com.permata.controller.AuthFilter</filter-class>
@@ -30,6 +30,7 @@
         <filter-name>AuthFilter</filter-name>
         <url-pattern>/dashboard</url-pattern>
         <url-pattern>/uc/*</url-pattern>
+        <url-pattern>/switch-role</url-pattern>
     </filter-mapping>
 
     <!-- MVC Front/Module Controllers -->
@@ -69,6 +70,15 @@
     <servlet-mapping>
         <servlet-name>ProgramServlet</servlet-name>
         <url-pattern>/uc/programs</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>AdvisorReviewServlet</servlet-name>
+        <servlet-class>com.permata.controller.AdvisorReviewServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>AdvisorReviewServlet</servlet-name>
+        <url-pattern>/uc/advisor-reviews</url-pattern>
     </servlet-mapping>
 
     <servlet>

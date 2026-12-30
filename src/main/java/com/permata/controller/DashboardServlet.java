@@ -1,5 +1,8 @@
 package com.permata.controller;
 
+import com.permata.dao.ProgramDao;
+import com.permata.dao.ProgramGroupDao;
+import com.permata.dao.RegistrationDao;
 import com.permata.model.DemoStore;
 import com.permata.model.Program;
 import com.permata.model.User;
@@ -8,46 +11,63 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * Main Dashboard Controller (/dashboard).
- * Aggregates summary card metrics from DemoStore and forwards to /WEB-INF/views/dashboard.jsp.
+ * Queries live program, workspace, proposal approval, and registration metrics from permata_db,
+ * while keeping lightweight archive/CRM summary counts for UC-04 and UC-05 stubs.
  */
 public class DashboardServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
+
+    private final ProgramDao programDao = new ProgramDao();
+    private final ProgramGroupDao programGroupDao = new ProgramGroupDao();
+    private final RegistrationDao registrationDao = new RegistrationDao();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        DemoStore store = DemoStore.getInstance();
         User currentUser = (User) req.getSession().getAttribute(AuthFilter.SESSION_USER_KEY);
-
-        List<Program> programs2026 = store.getActive2026Programs();
-        int pendingApprovals = 0;
-        for (Program p : programs2026) {
-            if ("Pending Advisor Approval".equalsIgnoreCase(p.getApprovalStatus())) {
-                pendingApprovals++;
-            }
-        }
+        DemoStore stubStore = DemoStore.getInstance();
 
         req.setAttribute("activeNav", "dashboard");
         req.setAttribute("pageTitle", "Dashboard — PERMATA Club Management System");
 
-        // Summary Card Metrics
-        req.setAttribute("activeProgramCount", programs2026.size());
-        req.setAttribute("programGroupCount", store.getAllProgramGroups().size());
-        req.setAttribute("archivedDocCount", store.getAllDocuments().size());
-        req.setAttribute("sponsorCount", store.getAllSponsors().size());
-        req.setAttribute("pendingApprovalCount", pendingApprovals);
-        req.setAttribute("myRegistrationCount", store.getRegistrationsForUser(currentUser.getUserId()).size());
+        try {
+            List<Program> currentPrograms = programDao.findCurrentPrograms();
+            int pendingApprovals = 0;
+            for (Program p : currentPrograms) {
+                if ("Pending Advisor Approval".equalsIgnoreCase(p.getApprovalStatus())) {
+                    pendingApprovals++;
+                }
+            }
 
-        // Quick preview tables on dashboard
-        req.setAttribute("recentPrograms", programs2026);
-        req.setAttribute("recentDocuments", store.getAllDocuments());
+            req.setAttribute("activeProgramCount", currentPrograms.size());
+            req.setAttribute("programGroupCount", programGroupDao.countProgramGroups());
+            req.setAttribute("pendingApprovalCount", pendingApprovals);
+            req.setAttribute("myRegistrationCount", registrationDao.countRegistrationsForUser(currentUser.getUserId()));
+            req.setAttribute("recentPrograms", currentPrograms);
+        } catch (SQLException e) {
+            getServletContext().log("Database error loading dashboard metrics", e);
+            req.setAttribute("flashType", "error");
+            req.setAttribute("flashMessage",
+                    "Database query error: Please verify XAMPP MySQL is running and permata_db is initialized (" + e.getMessage() + ").");
+            req.setAttribute("activeProgramCount", 0);
+            req.setAttribute("programGroupCount", 0);
+            req.setAttribute("pendingApprovalCount", 0);
+            req.setAttribute("myRegistrationCount", 0);
+            req.setAttribute("recentPrograms", Collections.emptyList());
+        }
+
+        // Lightweight stub counts for optional UC-04 & UC-05 sidebar modules
+        req.setAttribute("archivedDocCount", stubStore.getAllDocuments().size());
+        req.setAttribute("sponsorCount", stubStore.getAllSponsors().size());
+        req.setAttribute("recentDocuments", stubStore.getAllDocuments());
 
         req.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(req, resp);
     }
@@ -55,19 +75,6 @@ public class DashboardServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws IOException {
-
-        String action = req.getParameter("action");
-        if ("resetDemo".equalsIgnoreCase(action)) {
-            DemoStore store = DemoStore.getInstance();
-            HttpSession session = req.getSession();
-            User current = (User) session.getAttribute(AuthFilter.SESSION_USER_KEY);
-            String currentRole = (current != null) ? current.getRoleCode() : "ADMIN";
-
-            store.resetToDefaults();
-            session.setAttribute(AuthFilter.SESSION_USER_KEY, store.findPresetUserByRole(currentRole));
-            AuthFilter.setFlash(req, "info",
-                    "Prototype dummy action: All in-memory mock records have been reset to default UMT PERMATA demo state.");
-        }
         resp.sendRedirect(req.getContextPath() + "/dashboard");
     }
 }

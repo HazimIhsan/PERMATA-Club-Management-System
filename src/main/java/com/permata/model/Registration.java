@@ -11,6 +11,8 @@ public class Registration implements Serializable {
     private String registrationId;
     private String programId;
     private String programTitle;
+    private String eventDate;
+    private String venue;
     private String userId;
     private String userName;
     private String registeredAt;
@@ -52,6 +54,22 @@ public class Registration implements Serializable {
 
     public void setProgramTitle(String programTitle) {
         this.programTitle = programTitle;
+    }
+
+    public String getEventDate() {
+        return eventDate;
+    }
+
+    public void setEventDate(String eventDate) {
+        this.eventDate = eventDate;
+    }
+
+    public String getVenue() {
+        return venue;
+    }
+
+    public void setVenue(String venue) {
+        this.venue = venue;
     }
 
     public String getUserId() {

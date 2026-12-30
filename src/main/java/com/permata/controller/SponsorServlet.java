@@ -60,16 +60,19 @@ public class SponsorServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
+            throws ServletException, IOException {
 
         req.setCharacterEncoding("UTF-8");
         DemoStore store = DemoStore.getInstance();
         User currentUser = (User) req.getSession().getAttribute(AuthFilter.SESSION_USER_KEY);
 
         if (!currentUser.isExcoOrAdmin()) {
-            AuthFilter.setFlash(req, "warning",
-                    "RBAC Check (Controller): Adding or updating CRM sponsor records requires Executive Committee (Exco) or High Committee (Admin) privileges.");
-            resp.sendRedirect(req.getContextPath() + "/uc/sponsors");
+            AuthFilter.renderAccessDenied(
+                    req,
+                    resp,
+                    "High Committee (HIGH_COMMITTEE) or Executive Committee (COMMITTEE / EXCO)",
+                    "Adding or updating CRM sponsor records requires High Committee or Executive Committee privileges."
+            );
             return;
         }
 

@@ -86,9 +86,9 @@ public class DemoStore {
         ), "Member Scope", "Program Directory & Personal Registrations", "2026/2027");
 
         addUserWithScope(new User(
-                "UMT-ADV-04", "Dr. Ahmad Faizal bin Mahmud", "advisor.permata@umt.edu.my", "permata123",
-                "FSKM — Senior Lecturer (Software Engineering)", RoleScope.ROLE_ADVISOR,
-                "UMT Club Advisor (PERMATA)", "Advisory Endorsement, Proposals & Governance",
+                "ADV-04", "Dr. Ahmad Faizal bin Mahmud", "advisor.permata@umt.edu.my", "permata123",
+                "FSKM — Senior Lecturer (Software Engineering)", RoleScope.ROLE_CLUB_ADVISOR,
+                "Club Advisor (PERMATA)", "Advisory Endorsement, Proposals & Governance",
                 "Approved", true
         ), "Advisory Oversight", "All Club Proposals, RBAC Endorsements & Reports", "2026/2027");
 
@@ -173,7 +173,7 @@ public class DemoStore {
                 "S69408", "Chong Wei Liang", "Multimedia & Technical Lead", "Banner Assets, AV & Registration QR Scope"));
 
         pg2026Tech.getTasks().add(new ProgramGroup.WorkspaceTask(
-                "TSK-2601", "Finalize Kertas Kerja & Advisor Endorsement", "Program Secretary", "2026-10-10", "Completed"));
+                "TSK-2601", "Finalize Program Proposal & Advisor Endorsement", "Program Secretary", "2026-10-10", "Completed"));
         pg2026Tech.getTasks().add(new ProgramGroup.WorkspaceTask(
                 "TSK-2602", "Confirm Auditorium Mahyuddin Booking & Wi-Fi Upgrade", "Program Director", "2026-10-25", "Completed"));
         pg2026Tech.getTasks().add(new ProgramGroup.WorkspaceTask(
@@ -229,7 +229,7 @@ public class DemoStore {
         pg2026Camp.getRoleAssignments().add(new ProgramGroup.WorkspaceRoleAssignment(
                 "S68904", "Muhammad Haziq Danial", "Protem Director", "Draft Proposal & Safety Plan Scope"));
         pg2026Camp.getTasks().add(new ProgramGroup.WorkspaceTask(
-                "TSK-2609", "Submit Kertas Kerja & UMT Bus Transport Quotation for Advisor Review", "Protem Director", "2026-10-30", "In Progress"));
+                "TSK-2609", "Submit Program Proposal & Bus Transport Quotation for Advisor Review", "Protem Director", "2026-10-30", "In Progress"));
         programGroups.put(pg2026Camp.getGroupId(), pg2026Camp);
 
         // Programs
@@ -293,23 +293,23 @@ public class DemoStore {
 
     private void seedDocuments() {
         documents.add(new DocumentRecord(
-                "DOC-2026-01", "Kertas Kerja PERMATA TechFest & AI Hackathon 2026",
-                "Proposal (Kertas Kerja)", 2026, "PERMATA TechFest & AI Hackathon 2026",
-                "Kertas_Kerja_TechFest_2026_Approved.pdf", "2.1 MB",
+                "DOC-2026-01", "Program Proposal: PERMATA TechFest & AI Hackathon 2026",
+                "Program Proposal", 2026, "PERMATA TechFest & AI Hackathon 2026",
+                "Proposal_TechFest_2026_Approved.pdf", "2.1 MB",
                 "Amirul Hakim (Secretary)", "2026-10-09", "Approved",
-                "Endorsed by Dr. Ahmad Faizal & submitted to Pejabat HEPA UMT."
+                "Endorsed by Dr. Ahmad Faizal and submitted to Student Affairs Office (HEPA)."
         ));
         documents.add(new DocumentRecord(
-                "DOC-2026-02", "Kertas Kerja Kembara Komputasi Kenyir 2026 (Draft v1)",
-                "Proposal (Kertas Kerja)", 2026, "PERMATA Coding Camp: Kembara Komputasi Kenyir",
-                "Proposal_Kembara_Kenyir_2026_v1.pdf", "1.6 MB",
+                "DOC-2026-02", "Program Proposal: PERMATA Kenyir Computing & IoT Camp 2026 (Draft v1)",
+                "Program Proposal", 2026, "PERMATA Kenyir Computing & IoT Camp 2026",
+                "Proposal_Kenyir_Camp_2026_v1.pdf", "1.6 MB",
                 "Muhammad Haziq Danial", "2026-10-25", "Pending Advisor Review",
-                "Includes itemised RM 3,600 budget, bus charter request, and emergency SOP."
+                "Includes itemized RM 3,600 budget, bus charter request, and emergency SOP."
         ));
         documents.add(new DocumentRecord(
                 "DOC-2026-03", "PERMATA Executive Committee Meeting Minutes #04 (Session 26/27)",
                 "Meeting Minutes", 2026, "General Club Governance",
-                "Minit_Mesyuarat_PERMATA_Bil04_2026.pdf", "640 KB",
+                "Meeting_Minutes_PERMATA_04_2026.pdf", "640 KB",
                 "Amirul Hakim (Secretary)", "2026-10-18", "Approved",
                 "Recorded committee task delegation for November academic workshops."
         ));
@@ -323,14 +323,14 @@ public class DemoStore {
         documents.add(new DocumentRecord(
                 "DOC-2025-01", "Post-Mortem & Impact Report: PERMATA TechFest 2025",
                 "Post-Mortem Report", 2025, "PERMATA TechFest & Innovation Day 2025",
-                "Laporan_PostMortem_TechFest_2025.pdf", "4.2 MB",
+                "PostMortem_Report_TechFest_2025.pdf", "4.2 MB",
                 "Izzat Syahmi (Session 24/25)", "2025-12-05", "Archived",
                 "Reference report linked to PG-2025-01; documents lessons learned and vendor contacts."
         ));
         documents.add(new DocumentRecord(
                 "DOC-2024-01", "PERMATA Annual Financial Statement & Audit Summary 2024/2025",
                 "Financial Statement", 2024, "General Club Governance",
-                "Penyata_Kewangan_PERMATA_2024.xlsx", "510 KB",
+                "Financial_Statement_PERMATA_2024.xlsx", "510 KB",
                 "Treasurer Session 24/25", "2024-12-19", "Archived",
                 "Audited club ledger handover archive for multi-year institutional continuity."
         ));
@@ -543,7 +543,7 @@ public class DemoStore {
                 creator.getUserId(), creator.getFullName(), "Program Director", "Full Workspace & Proposal Edit Scope"
         ));
         group.getTasks().add(new ProgramGroup.WorkspaceTask(
-                "TSK-" + seqCounter + "A", "Obtain UMT Club Advisor Proposal Approval", "Program Director", date, "In Progress"
+                "TSK-" + seqCounter + "A", "Obtain Club Advisor Proposal Approval", "Program Director", date, "In Progress"
         ));
         if (branchedLabel != null) {
             group.getUpdates().add(new ProgramGroup.WorkspaceUpdate(
@@ -555,7 +555,7 @@ public class DemoStore {
             group.getUpdates().add(new ProgramGroup.WorkspaceUpdate(
                     nowTimestamp(), creator.getFullName(),
                     "Created new Program Group workspace and submitted proposal for Advisor review.",
-                    "Draft_Kertas_Kerja.pdf"
+                    "Draft_Program_Proposal.pdf"
             ));
         }
         programGroups.put(grpId, group);
@@ -565,7 +565,7 @@ public class DemoStore {
                 (time == null || time.isEmpty()) ? "09:00 AM - 05:00 PM" : time,
                 venue, objectives, budgetRm, capacity, 0,
                 repeatingAnnual, priorGroupId, grpId,
-                "Pending Advisor Approval", "Submitted to UMT Club Advisor for review.",
+                "Pending Advisor Approval", "Submitted to Club Advisor for review.",
                 false, creator.getFullName()
         );
         programs.put(prgId, program);
@@ -596,7 +596,7 @@ public class DemoStore {
                 "TSK-" + seqCounter + "1", "Review 2025 Post-Mortem & Update 2026 Budget", "Program Director (2026)", "2026-11-12", "Completed"
         ));
         branched.getTasks().add(new ProgramGroup.WorkspaceTask(
-                "TSK-" + seqCounter + "2", "Submit Updated 2026 Kertas Kerja to Club Advisor", "Program Secretary", "2026-11-18", "In Progress"
+                "TSK-" + seqCounter + "2", "Submit Updated 2026 Program Proposal to Club Advisor", "Program Secretary", "2026-11-18", "In Progress"
         ));
         branched.getUpdates().add(new ProgramGroup.WorkspaceUpdate(
                 nowTimestamp(), actor.getFullName(),
@@ -627,7 +627,7 @@ public class DemoStore {
             p.setApprovalStatus("Approved");
             p.setRegistrationOpen(true);
             p.setAdvisorFeedback((feedback == null || feedback.trim().isEmpty())
-                    ? "Approved by UMT Club Advisor (mock)." : feedback.trim());
+                    ? "Approved by Club Advisor." : feedback.trim());
         } else {
             p.setApprovalStatus("Rejected");
             p.setRegistrationOpen(false);
@@ -811,7 +811,7 @@ public class DemoStore {
         String safeFile = (fileName == null || fileName.trim().isEmpty())
                 ? title.replaceAll("[^a-zA-Z0-9]+", "_") + ".pdf"
                 : fileName.trim();
-        String status = "Proposal (Kertas Kerja)".equalsIgnoreCase(docType)
+        String status = "Program Proposal".equalsIgnoreCase(docType)
                 ? "Pending Advisor Review"
                 : "Approved";
         DocumentRecord record = new DocumentRecord(

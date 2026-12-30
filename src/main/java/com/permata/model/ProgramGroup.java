@@ -248,6 +248,14 @@ public class ProgramGroup implements Serializable {
         this.editionYear = editionYear;
     }
 
+    public String getParentGroupId() {
+        return branchedFromGroupId;
+    }
+
+    public void setParentGroupId(String parentGroupId) {
+        this.branchedFromGroupId = parentGroupId;
+    }
+
     public String getBranchedFromGroupId() {
         return branchedFromGroupId;
     }

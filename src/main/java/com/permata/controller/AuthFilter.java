@@ -14,8 +14,10 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * Guards /dashboard and /uc/* routes so unauthenticated visitors redirect to /login.
- * Also normalizes UTF-8 character encoding and unpacks Post-Redirect-Get (PRG) flash banners.
+ * Server-side Authentication & Role-Based Access Control (RBAC) Guard Filter.
+ * - Redirects unauthenticated visitors on /dashboard, /uc/*, and /switch-role to /login.
+ * - Enforces route-level role authorization (HTTP 403 + /WEB-INF/views/access-denied.jsp).
+ * - Unpacks Post-Redirect-Get (PRG) flash banners for pure JSTL/EL views.
  */
 public class AuthFilter implements Filter {
 
@@ -46,12 +48,19 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        // Prevent browser caching of protected prototype views after logout
+        // Prevent browser caching of protected views after logout
         resp.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
         resp.setHeader("Pragma", "no-cache");
         resp.setDateHeader("Expires", 0);
 
-        // Unpack PRG flash status banner on GET requests so views can render it cleanly via EL
+        // Provide current request path + query for topbar role switcher
+        String servletPath = req.getServletPath();
+        String query = req.getQueryString();
+        req.setAttribute("currentReturnPath", (query != null && !query.isEmpty())
+                ? servletPath + "?" + query
+                : servletPath);
+
+        // Unpack PRG flash status banner on GET requests
         if ("GET".equalsIgnoreCase(req.getMethod()) && session != null) {
             Object flashMsg = session.getAttribute(FLASH_MSG_KEY);
             Object flashType = session.getAttribute(FLASH_TYPE_KEY);
@@ -63,12 +72,26 @@ public class AuthFilter implements Filter {
             }
         }
 
-        // Provide current request path + query for the persistent "Switch Demo Role" control
-        String servletPath = req.getServletPath();
-        String query = req.getQueryString();
-        req.setAttribute("currentReturnPath", (query != null && !query.isEmpty())
-                ? servletPath + "?" + query
-                : servletPath);
+        // Server-side route-level role enforcement for split UC-02 perspectives
+        if ("/uc/programs".equals(servletPath) && !currentUser.isCanManagePrograms()) {
+            renderAccessDenied(
+                    req,
+                    resp,
+                    "High Committee (HIGH_COMMITTEE) or Executive Committee (COMMITTEE / EXCO)",
+                    "Program creation, editing, workspace management, task updates, and annual edition branching are restricted strictly to Committee officers."
+            );
+            return;
+        }
+
+        if ("/uc/advisor-reviews".equals(servletPath) && !currentUser.isClubAdvisor()) {
+            renderAccessDenied(
+                    req,
+                    resp,
+                    "Club Advisor (CLUB_ADVISOR)",
+                    "The Advisor Proposal Review module is restricted strictly to the Club Advisor role."
+            );
+            return;
+        }
 
         chain.doFilter(request, response);
     }
@@ -82,5 +105,15 @@ public class AuthFilter implements Filter {
         HttpSession session = req.getSession(true);
         session.setAttribute(FLASH_TYPE_KEY, type);
         session.setAttribute(FLASH_MSG_KEY, message);
+    }
+
+    public static void renderAccessDenied(HttpServletRequest req, HttpServletResponse resp,
+                                          String requiredRoles, String deniedReason)
+            throws ServletException, IOException {
+        resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        req.setAttribute("pageTitle", "403 Access Denied — PERMATA Club Management System");
+        req.setAttribute("requiredRoles", requiredRoles);
+        req.setAttribute("deniedReason", deniedReason);
+        req.getRequestDispatcher("/WEB-INF/views/access-denied.jsp").forward(req, resp);
     }
 }

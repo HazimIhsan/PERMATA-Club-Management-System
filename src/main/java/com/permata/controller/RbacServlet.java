@@ -56,7 +56,7 @@ public class RbacServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
+            throws ServletException, IOException {
 
         req.setCharacterEncoding("UTF-8");
         DemoStore store = DemoStore.getInstance();
@@ -66,9 +66,12 @@ public class RbacServlet extends HttpServlet {
 
         if ("advisorEndorse".equalsIgnoreCase(action)) {
             if (!currentUser.isAdvisor() && !currentUser.isAdmin()) {
-                AuthFilter.setFlash(req, "warning",
-                        "RBAC Check (Controller): Advisor endorsement requires UMT Club Advisor (or High Committee Admin in demo). Use 'Switch Demo Role' above.");
-                resp.sendRedirect(req.getContextPath() + "/uc/rbac");
+                AuthFilter.renderAccessDenied(
+                        req,
+                        resp,
+                        "Club Advisor (CLUB_ADVISOR) or High Committee (HIGH_COMMITTEE)",
+                        "RBAC endorsement requires Club Advisor or High Committee privileges."
+                );
                 return;
             }
             String decision = req.getParameter("decision");
@@ -87,11 +90,14 @@ public class RbacServlet extends HttpServlet {
             return;
         }
 
-        // Default POST action: updateRole (High Committee Admin only per Use Case Diagram)
+        // Default POST action: updateRole (High Committee only)
         if (!currentUser.isAdmin()) {
-            AuthFilter.setFlash(req, "warning",
-                    "RBAC Check (Controller): Modifying club-level roles & scopes is restricted to High Committee (Admin). Switch role in the top bar to test.");
-            resp.sendRedirect(req.getContextPath() + "/uc/rbac");
+            AuthFilter.renderAccessDenied(
+                    req,
+                    resp,
+                    "High Committee (HIGH_COMMITTEE)",
+                    "Modifying club-level roles and permission scopes is restricted to High Committee."
+            );
             return;
         }
 

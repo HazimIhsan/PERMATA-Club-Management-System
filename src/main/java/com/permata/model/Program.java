@@ -25,6 +25,9 @@ public class Program implements Serializable {
     private String advisorFeedback;
     private boolean registrationOpen;
     private String createdBy;
+    private String createdById;
+    private String reviewedById;
+    private String reviewedAt;
 
     public Program() {
     }
@@ -59,6 +62,14 @@ public class Program implements Serializable {
 
     public boolean isFull() {
         return getAvailableSlots() <= 0;
+    }
+
+    public boolean isOpenForRegistration() {
+        return "Approved".equalsIgnoreCase(approvalStatus) && registrationOpen;
+    }
+
+    public String getFormattedBudget() {
+        return String.format("%.2f", budgetRm);
     }
 
     public String getProgramId() {
@@ -195,5 +206,29 @@ public class Program implements Serializable {
 
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
+    }
+
+    public String getCreatedById() {
+        return createdById;
+    }
+
+    public void setCreatedById(String createdById) {
+        this.createdById = createdById;
+    }
+
+    public String getReviewedById() {
+        return reviewedById;
+    }
+
+    public void setReviewedById(String reviewedById) {
+        this.reviewedById = reviewedById;
+    }
+
+    public String getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public void setReviewedAt(String reviewedAt) {
+        this.reviewedAt = reviewedAt;
     }
 }

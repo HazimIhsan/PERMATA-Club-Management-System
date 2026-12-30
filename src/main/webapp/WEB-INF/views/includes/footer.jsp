@@ -3,10 +3,10 @@
 
         <footer class="app-footer">
             <div>
-                <strong>PERMATA Club Management System</strong> · Universiti Malaysia Terengganu (UMT) · PITA Final Year Project
+                <strong>PERMATA Club Management System</strong> · Faculty of Computer Science &amp; Mathematics (FSKM), Universiti Malaysia Terengganu (UMT)
             </div>
             <div>
-                30% Clickable Prototype · Strict JSP/Servlet MVC Architecture (In-Memory Mock Store)
+                Strict JSP/Servlet/DAO MVC Architecture · MySQL Database (permata_db)
             </div>
         </footer>
     </div>
@@ -17,7 +17,7 @@
         var box = document.getElementById('externalMockToast');
         var txt = document.getElementById('externalMockToastText');
         if (box && txt) {
-            txt.textContent = '30% Prototype Placeholder: Non-blocking external shortcut to ' + portalName + ' (no outbound redirect in prototype mode).';
+            txt.textContent = 'External Link Notice: Non-blocking shortcut to ' + portalName + '.';
             box.classList.add('visible');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }

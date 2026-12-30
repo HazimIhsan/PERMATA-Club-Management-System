@@ -50,7 +50,7 @@ public class DocumentServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
+            throws ServletException, IOException {
 
         req.setCharacterEncoding("UTF-8");
         DemoStore store = DemoStore.getInstance();
@@ -69,10 +69,13 @@ public class DocumentServlet extends HttpServlet {
         }
 
         if ("endorseDoc".equalsIgnoreCase(action)) {
-            if (!currentUser.isAdvisor() && !currentUser.isAdmin()) {
-                AuthFilter.setFlash(req, "warning",
-                        "RBAC Check (Controller): Endorsing proposals requires UMT Club Advisor privileges.");
-                resp.sendRedirect(req.getContextPath() + "/uc/docs");
+            if (!currentUser.isAdvisor()) {
+                AuthFilter.renderAccessDenied(
+                        req,
+                        resp,
+                        "Club Advisor (CLUB_ADVISOR)",
+                        "Endorsing club documents requires Club Advisor privileges."
+                );
                 return;
             }
             String docId = req.getParameter("docId");
@@ -80,7 +83,7 @@ public class DocumentServlet extends HttpServlet {
             if (doc != null) {
                 doc.setReviewStatus("Approved");
                 AuthFilter.setFlash(req, "success",
-                        "Change successful (mock): Document '" + doc.getTitle() + "' endorsed by UMT Club Advisor.");
+                        "Document '" + doc.getTitle() + "' endorsed by Club Advisor (stub module).");
             }
             resp.sendRedirect(req.getContextPath() + "/uc/docs?previewId=" + safeId(docId));
             return;
@@ -88,9 +91,12 @@ public class DocumentServlet extends HttpServlet {
 
         // Default POST action: upload document/proposal
         if (!currentUser.isCanManageDocs()) {
-            AuthFilter.setFlash(req, "warning",
-                    "RBAC Check (Controller): Uploading official club documentation requires Exco, High Committee, or Club Advisor privileges.");
-            resp.sendRedirect(req.getContextPath() + "/uc/docs");
+            AuthFilter.renderAccessDenied(
+                    req,
+                    resp,
+                    "High Committee, Executive Committee (Exco), or Club Advisor",
+                    "Uploading official club documentation requires Committee or Club Advisor privileges."
+            );
             return;
         }
 
@@ -115,11 +121,11 @@ public class DocumentServlet extends HttpServlet {
 
         DocumentRecord created = store.addDocument(
                 title,
-                docType.isEmpty() ? "Proposal (Kertas Kerja)" : docType,
+                docType.isEmpty() ? "Program Proposal" : docType,
                 year,
                 programTitle.isEmpty() ? "General Club Governance" : programTitle,
                 fileName,
-                summaryNotes.isEmpty() ? "Uploaded during 30% prototype walkthrough." : summaryNotes,
+                summaryNotes.isEmpty() ? "Uploaded via documentation archive stub." : summaryNotes,
                 currentUser
         );
 

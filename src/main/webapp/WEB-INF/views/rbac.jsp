@@ -5,18 +5,18 @@
 <div class="page-header">
     <div>
         <h2>UC-01: Manage User Roles (RBAC)</h2>
-        <p>Assign club-level and bureau/program-scoped permissions with UMT Club Advisor approval tracking.</p>
+        <p>Lightweight RBAC directory stub for club-level and bureau/program-scoped role assignments with Club Advisor approval tracking.</p>
     </div>
-    <span class="badge badge-role">Primary Actor: High Committee (Admin)</span>
+    <span class="badge badge-role">Primary Actor: High Committee</span>
 </div>
 
 <c:if test="${not sessionScope.currentUser.admin and not sessionScope.currentUser.advisor}">
     <div class="banner banner-warning">
         <div>
-            <strong>RBAC Preview Mode:</strong> You are viewing as
+            <strong>RBAC Preview Stub:</strong> You are viewing as
             <strong><c:out value="${sessionScope.currentUser.roleLabel}"/></strong>.
-            Submitting role edits triggers the Controller RBAC guard unless you switch to
-            <strong>High Committee (Admin)</strong> (or <strong>UMT Club Advisor</strong> for endorsement) in the top bar.
+            Submitting role edits triggers a server-side 403 guard unless signed in as
+            <strong>High Committee</strong> (or <strong>Club Advisor</strong> for endorsement).
         </div>
     </div>
 </c:if>
@@ -106,17 +106,17 @@
                         <div class="form-group">
                             <label for="roleCodeSelect">Assigned RBAC Role</label>
                             <select id="roleCodeSelect" name="roleCode" class="form-control">
-                                <option value="ADMIN" <c:if test="${selectedUser.roleCode == 'ADMIN'}">selected</c:if>>
-                                    High Committee (Admin)
+                                <option value="HIGH_COMMITTEE" <c:if test="${selectedUser.highCommittee}">selected</c:if>>
+                                    High Committee
                                 </option>
-                                <option value="EXCO" <c:if test="${selectedUser.roleCode == 'EXCO'}">selected</c:if>>
+                                <option value="COMMITTEE" <c:if test="${selectedUser.committee}">selected</c:if>>
                                     Executive Committee (Exco)
                                 </option>
-                                <option value="MEMBER" <c:if test="${selectedUser.roleCode == 'MEMBER'}">selected</c:if>>
+                                <option value="MEMBER" <c:if test="${selectedUser.member}">selected</c:if>>
                                     General Member
                                 </option>
-                                <option value="ADVISOR" <c:if test="${selectedUser.roleCode == 'ADVISOR'}">selected</c:if>>
-                                    UMT Club Advisor
+                                <option value="CLUB_ADVISOR" <c:if test="${selectedUser.clubAdvisor}">selected</c:if>>
+                                    Club Advisor
                                 </option>
                             </select>
                         </div>
@@ -189,7 +189,7 @@
         <c:if test="${not empty selectedUser}">
             <section class="card">
                 <div class="card-header">
-                    <h3>UMT Club Advisor Endorsement (Mock)</h3>
+                    <h3>Club Advisor Endorsement (Stub)</h3>
                     <c:choose>
                         <c:when test="${selectedUser.advisorApprovalStatus == 'Approved'}">
                             <span class="badge badge-approved">Approved</span>

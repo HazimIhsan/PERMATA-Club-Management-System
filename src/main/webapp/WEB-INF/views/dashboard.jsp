@@ -2,19 +2,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <jsp:include page="/WEB-INF/views/includes/header.jsp"/>
 
-<!-- Prominent 30% Prototype — Dummy Data Notice & One-Click Reset -->
-<div class="banner banner-prototype">
-    <div>
-        <strong>30% Prototype — Dummy Data Mode:</strong>
-        All statistics, approvals, workspace branches, and registrations below run against the in-memory
-        <code>DemoStore</code> model via strict MVC Servlets (no SQL database required).
-    </div>
-    <form method="post" action="${pageContext.request.contextPath}/dashboard" style="margin:0;">
-        <input type="hidden" name="action" value="resetDemo">
-        <button type="submit" class="btn btn-outline btn-sm">Reset All Mock Data</button>
-    </form>
-</div>
-
 <div class="page-header">
     <div>
         <h2>Main Dashboard</h2>
@@ -24,20 +11,37 @@
             <c:out value="${sessionScope.currentUser.scopeSummary}"/>)
         </p>
     </div>
+    <span class="badge badge-role">Active Role: <c:out value="${sessionScope.currentUser.roleLabel}"/></span>
 </div>
 
-<!-- 4 Required Summary Cards -->
+<!-- 4 Summary Cards (Live MySQL metrics for Programs, Workspaces & Registrations) -->
 <section class="metrics-grid">
     <div class="metric-card">
         <div>
-            <div class="metric-label">Active Programs (2026)</div>
+            <div class="metric-label">Active Programs</div>
             <div class="metric-value"><c:out value="${activeProgramCount}"/></div>
             <div class="metric-sub">
-                <c:out value="${pendingApprovalCount}"/> proposal(s) awaiting Advisor review
+                <c:out value="${pendingApprovalCount}"/> proposal(s) awaiting Club Advisor review
             </div>
         </div>
         <div style="margin-top:12px;">
-            <a href="${pageContext.request.contextPath}/uc/programs" class="btn btn-outline btn-sm">Manage Programs (UC-02)</a>
+            <c:choose>
+                <c:when test="${sessionScope.currentUser.clubAdvisor}">
+                    <a href="${pageContext.request.contextPath}/uc/advisor-reviews" class="btn btn-primary btn-sm">
+                        Review Proposals
+                    </a>
+                </c:when>
+                <c:when test="${sessionScope.currentUser.canManagePrograms}">
+                    <a href="${pageContext.request.contextPath}/uc/programs" class="btn btn-outline btn-sm">
+                        Manage Programs (UC-02)
+                    </a>
+                </c:when>
+                <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/uc/register" class="btn btn-outline btn-sm">
+                        Browse Open Programs (UC-03)
+                    </a>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
 
@@ -45,50 +49,61 @@
         <div>
             <div class="metric-label">Program Groups</div>
             <div class="metric-value"><c:out value="${programGroupCount}"/></div>
-            <div class="metric-sub">Active &amp; prior-year reference workspaces</div>
+            <div class="metric-sub">Active &amp; archived parent workspaces in MySQL</div>
         </div>
         <div style="margin-top:12px;">
-            <a href="${pageContext.request.contextPath}/uc/programs" class="btn btn-outline btn-sm">Open Workspaces</a>
+            <c:choose>
+                <c:when test="${sessionScope.currentUser.canManagePrograms}">
+                    <a href="${pageContext.request.contextPath}/uc/programs" class="btn btn-outline btn-sm">Open Workspaces</a>
+                </c:when>
+                <c:when test="${sessionScope.currentUser.clubAdvisor}">
+                    <a href="${pageContext.request.contextPath}/uc/advisor-reviews" class="btn btn-outline btn-sm">Inspect Proposals</a>
+                </c:when>
+                <c:otherwise>
+                    <span class="badge badge-neutral">Committee Scope</span>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
 
     <div class="metric-card">
         <div>
-            <div class="metric-label">Archived Docs &amp; Proposals</div>
-            <div class="metric-value"><c:out value="${archivedDocCount}"/></div>
-            <div class="metric-sub">Kertas Kerja, post-mortems &amp; minutes</div>
+            <div class="metric-label">My Confirmed Registrations</div>
+            <div class="metric-value"><c:out value="${myRegistrationCount}"/></div>
+            <div class="metric-sub">Reserved participant seats in permata_db</div>
         </div>
         <div style="margin-top:12px;">
-            <a href="${pageContext.request.contextPath}/uc/docs" class="btn btn-outline btn-sm">Browse Archive (UC-04)</a>
+            <a href="${pageContext.request.contextPath}/uc/register" class="btn btn-outline btn-sm">Register / Manage (UC-03)</a>
         </div>
     </div>
 
     <div class="metric-card">
         <div>
-            <div class="metric-label">CRM Sponsors</div>
-            <div class="metric-value"><c:out value="${sponsorCount}"/></div>
-            <div class="metric-sub">Corporate &amp; Kuala Nerus local partners</div>
+            <div class="metric-label">Docs &amp; CRM Stubs</div>
+            <div class="metric-value"><c:out value="${archivedDocCount}"/> / <c:out value="${sponsorCount}"/></div>
+            <div class="metric-sub">Archived documents &amp; sponsor CRM directory</div>
         </div>
-        <div style="margin-top:12px;">
-            <a href="${pageContext.request.contextPath}/uc/sponsors" class="btn btn-outline btn-sm">Open CRM (UC-05)</a>
+        <div style="margin-top:12px;" class="inline-actions">
+            <a href="${pageContext.request.contextPath}/uc/docs" class="btn btn-outline btn-sm">Docs (UC-04)</a>
+            <a href="${pageContext.request.contextPath}/uc/sponsors" class="btn btn-outline btn-sm">CRM (UC-05)</a>
         </div>
     </div>
 </section>
 
-<!-- Use Case Navigation & RBAC Actor Matrix -->
+<!-- System Use Case & RBAC Overview Matrix -->
 <section class="card">
     <div class="card-header">
-        <h3>System Use Case Walkthrough Matrix (UC-01 to UC-05)</h3>
-        <span class="badge badge-role">Active Session Role: <c:out value="${sessionScope.currentUser.roleLabel}"/></span>
+        <h3>System Modules &amp; Server-Side Role Matrix</h3>
+        <span class="badge badge-approved">MySQL Database: permata_db</span>
     </div>
     <div class="table-wrap">
         <table class="data-table">
             <thead>
             <tr>
-                <th>Use Case</th>
+                <th>Module</th>
                 <th>Module Name</th>
-                <th>Primary Actor(s) (UML Use Case Diagram)</th>
-                <th>30% Prototype MVC Capabilities</th>
+                <th>Authorized Role(s)</th>
+                <th>Persistence &amp; Capabilities</th>
                 <th>Action</th>
             </tr>
             </thead>
@@ -96,37 +111,44 @@
             <tr>
                 <td><strong>UC-01</strong></td>
                 <td>Manage User Roles (RBAC)</td>
-                <td>High Committee (Admin) <em>(+ Advisor Endorsement)</em></td>
-                <td>Committee roster, scoped RBAC assignment form, Advisor approval status badge</td>
-                <td><a href="${pageContext.request.contextPath}/uc/rbac" class="btn btn-primary btn-sm">Open UC-01</a></td>
+                <td>High Committee <em>(+ Club Advisor Endorsement)</em></td>
+                <td>Lightweight preview stub for scoped committee role assignments</td>
+                <td><a href="${pageContext.request.contextPath}/uc/rbac" class="btn btn-outline btn-sm">Open UC-01</a></td>
             </tr>
             <tr>
                 <td><strong>UC-02</strong></td>
-                <td>Manage &amp; Monitor Programs</td>
-                <td>Executive Committee (Exco), High Committee, UMT Club Advisor</td>
-                <td>Create proposal, Advisor approve/reject, branch past edition, workspace tasks &amp; RBAC scope</td>
+                <td>Manage &amp; Monitor Programs (Committee)</td>
+                <td>High Committee, Executive Committee (Exco)</td>
+                <td><strong>100% MySQL:</strong> Create &amp; edit programs, workspaces, task progress, annual branching (403 for others)</td>
                 <td><a href="${pageContext.request.contextPath}/uc/programs" class="btn btn-primary btn-sm">Open UC-02</a></td>
+            </tr>
+            <tr>
+                <td><strong>UC-02 (Advisor)</strong></td>
+                <td>Advisor Proposal Reviews</td>
+                <td>Club Advisor</td>
+                <td><strong>100% MySQL:</strong> Inspect submitted program proposals, Approve or Reject with optional reason (403 for others)</td>
+                <td><a href="${pageContext.request.contextPath}/uc/advisor-reviews" class="btn btn-primary btn-sm">Open Reviews</a></td>
             </tr>
             <tr>
                 <td><strong>UC-03</strong></td>
                 <td>View &amp; Register for Program</td>
-                <td>General Member <em>(All club members)</em></td>
-                <td>Program details, live slot counter, Register / Cancel toggles, 0-slot capacity check</td>
+                <td>General Member <em>(All authenticated users)</em></td>
+                <td><strong>100% MySQL:</strong> Live open programs &amp; slot counts, transactional Register &amp; Cancel with row locking</td>
                 <td><a href="${pageContext.request.contextPath}/uc/register" class="btn btn-primary btn-sm">Open UC-03</a></td>
             </tr>
             <tr>
                 <td><strong>UC-04</strong></td>
-                <td>Manage Documentation &amp; Proposals</td>
-                <td>Executive Committee (Exco), High Committee, UMT Club Advisor</td>
-                <td>Keyword/type/year filter, dummy Kertas Kerja upload, metadata preview &amp; download mock</td>
-                <td><a href="${pageContext.request.contextPath}/uc/docs" class="btn btn-primary btn-sm">Open UC-04</a></td>
+                <td>Documentation &amp; Proposals</td>
+                <td>High Committee, Executive Committee, Club Advisor</td>
+                <td>Lightweight archive preview stub</td>
+                <td><a href="${pageContext.request.contextPath}/uc/docs" class="btn btn-outline btn-sm">Open UC-04</a></td>
             </tr>
             <tr>
                 <td><strong>UC-05</strong></td>
-                <td>Manage Sponsorship Directory (CRM)</td>
-                <td>Executive Committee (Exco), High Committee</td>
-                <td>Sponsor CRM table, keyword/status search &amp; sorting, Add / Update Sponsor form</td>
-                <td><a href="${pageContext.request.contextPath}/uc/sponsors" class="btn btn-primary btn-sm">Open UC-05</a></td>
+                <td>Sponsorship Directory (CRM)</td>
+                <td>High Committee, Executive Committee</td>
+                <td>Lightweight sponsor CRM preview stub</td>
+                <td><a href="${pageContext.request.contextPath}/uc/sponsors" class="btn btn-outline btn-sm">Open UC-05</a></td>
             </tr>
             </tbody>
         </table>
@@ -134,10 +156,10 @@
 </section>
 
 <div class="grid-equal">
-    <!-- 2026 Programs Snapshot -->
+    <!-- Live Programs Snapshot from permata_db -->
     <section class="card">
         <div class="card-header">
-            <h3>2026 Club Programs Snapshot</h3>
+            <h3>Club Programs Snapshot (permata_db)</h3>
             <span class="muted-text">My Confirmed Registrations: <strong><c:out value="${myRegistrationCount}"/></strong></span>
         </div>
         <div class="table-wrap">
@@ -147,47 +169,58 @@
                     <th>Program</th>
                     <th>Date &amp; Venue</th>
                     <th>Slots</th>
-                    <th>Status</th>
+                    <th>Approval Status</th>
                 </tr>
                 </thead>
                 <tbody>
-                <c:forEach var="prog" items="${recentPrograms}">
-                    <tr>
-                        <td>
-                            <strong><c:out value="${prog.title}"/></strong><br>
-                            <span class="muted-text"><c:out value="${prog.programId}"/> · Workspace <c:out value="${prog.programGroupId}"/></span>
-                        </td>
-                        <td>
-                            <c:out value="${prog.date}"/><br>
-                            <span class="muted-text"><c:out value="${prog.venue}"/></span>
-                        </td>
-                        <td>
-                            <c:out value="${prog.registeredCount}"/> / <c:out value="${prog.capacity}"/>
-                        </td>
-                        <td>
-                            <c:choose>
-                                <c:when test="${prog.approvalStatus == 'Approved'}">
-                                    <span class="badge badge-approved">Approved</span>
-                                </c:when>
-                                <c:when test="${prog.approvalStatus == 'Rejected'}">
-                                    <span class="badge badge-rejected">Rejected</span>
-                                </c:when>
-                                <c:otherwise>
-                                    <span class="badge badge-pending"><c:out value="${prog.approvalStatus}"/></span>
-                                </c:otherwise>
-                            </c:choose>
-                        </td>
-                    </tr>
-                </c:forEach>
+                <c:choose>
+                    <c:when test="${empty recentPrograms}">
+                        <tr>
+                            <td colspan="4" class="muted-text" style="text-align:center; padding:18px;">
+                                No programs found in permata_db.
+                            </td>
+                        </tr>
+                    </c:when>
+                    <c:otherwise>
+                        <c:forEach var="prog" items="${recentPrograms}">
+                            <tr>
+                                <td>
+                                    <strong><c:out value="${prog.title}"/></strong><br>
+                                    <span class="muted-text"><c:out value="${prog.programId}"/> · Workspace <c:out value="${prog.programGroupId}"/></span>
+                                </td>
+                                <td>
+                                    <c:out value="${prog.date}"/><br>
+                                    <span class="muted-text"><c:out value="${prog.venue}"/></span>
+                                </td>
+                                <td>
+                                    <c:out value="${prog.registeredCount}"/> / <c:out value="${prog.capacity}"/>
+                                </td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${prog.approvalStatus == 'Approved'}">
+                                            <span class="badge badge-approved">Approved</span>
+                                        </c:when>
+                                        <c:when test="${prog.approvalStatus == 'Rejected'}">
+                                            <span class="badge badge-rejected">Rejected</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="badge badge-pending"><c:out value="${prog.approvalStatus}"/></span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+                            </tr>
+                        </c:forEach>
+                    </c:otherwise>
+                </c:choose>
                 </tbody>
             </table>
         </div>
     </section>
 
-    <!-- Recent Documentation Snapshot -->
+    <!-- Recent Documentation Snapshot (Lightweight Stub) -->
     <section class="card">
         <div class="card-header">
-            <h3>Recent Proposals &amp; Club Archives</h3>
+            <h3>Club Archives Preview (UC-04 Stub)</h3>
             <a href="${pageContext.request.contextPath}/uc/docs" class="btn btn-outline btn-sm">View All</a>
         </div>
         <div class="table-wrap">

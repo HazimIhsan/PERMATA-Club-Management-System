@@ -2,9 +2,9 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <aside class="sidebar">
     <div class="sidebar-brand">
-        <span class="brand-badge">UMT · FSKM · PITA FYP</span>
+        <span class="brand-badge">UMT · FSKM</span>
         <h1>PERMATA CMS</h1>
-        <p>Club Management System (30%)</p>
+        <p>PERMATA Club Management System</p>
     </div>
 
     <div class="sidebar-section-label">Core Navigation</div>
@@ -18,7 +18,7 @@
         </li>
     </ul>
 
-    <div class="sidebar-section-label">System Use Cases (MVC)</div>
+    <div class="sidebar-section-label">System Use Cases</div>
     <ul class="sidebar-nav">
         <li>
             <a href="${pageContext.request.contextPath}/uc/rbac"
@@ -32,6 +32,13 @@
                class="sidebar-link <c:if test="${activeNav == 'programs'}">active</c:if>">
                 <span class="uc-tag">UC-02</span>
                 <span>Manage &amp; Monitor Programs</span>
+            </a>
+        </li>
+        <li>
+            <a href="${pageContext.request.contextPath}/uc/advisor-reviews"
+               class="sidebar-link <c:if test="${activeNav == 'advisorReviews'}">active</c:if>">
+                <span class="uc-tag">ADV</span>
+                <span>Advisor Proposal Reviews</span>
             </a>
         </li>
         <li>
@@ -57,17 +64,17 @@
         </li>
     </ul>
 
-    <div class="sidebar-section-label">External Portals (Dummy)</div>
+    <div class="sidebar-section-label">External Portals</div>
     <ul class="sidebar-nav">
         <li>
-            <a href="#mynemo-placeholder" class="sidebar-link"
-               onclick="return triggerExternalMock('UMT MyNemo Student & HEPA Portal (mynemo.umt.edu.my)')">
+            <a href="https://mynemo.umt.edu.my" target="_blank" rel="noopener noreferrer" class="sidebar-link"
+               onclick="return triggerExternalMock('MyNemo Student & Student Affairs Portal (mynemo.umt.edu.my)')">
                 <span class="uc-tag">EXT</span>
-                <span>UMT MyNemo Portal</span>
+                <span>MyNemo Portal</span>
             </a>
         </li>
         <li>
-            <a href="#gdrive-placeholder" class="sidebar-link"
+            <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="sidebar-link"
                onclick="return triggerExternalMock('PERMATA Shared Google Drive Repository')">
                 <span class="uc-tag">EXT</span>
                 <span>Google Drive Archive</span>
@@ -81,7 +88,7 @@
             <c:out value="${sessionScope.currentUser.clubPosition}"/>
         </div>
         <a href="${pageContext.request.contextPath}/logout" class="sidebar-logout">
-            Sign Out (/logout)
+            Sign Out
         </a>
     </div>
 </aside>

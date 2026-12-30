@@ -4,15 +4,20 @@ import java.io.Serializable;
 
 /**
  * Plain JavaBean representing a user's RBAC Role and Scope assignment
- * within the PERMATA Club Management System (UC-01 & UC-02).
+ * within the PERMATA Club Management System.
  */
 public class RoleScope implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    public static final String ROLE_ADMIN = "ADMIN";
-    public static final String ROLE_EXCO = "EXCO";
+    public static final String ROLE_HIGH_COMMITTEE = "HIGH_COMMITTEE";
+    public static final String ROLE_COMMITTEE = "COMMITTEE";
+    public static final String ROLE_CLUB_ADVISOR = "CLUB_ADVISOR";
     public static final String ROLE_MEMBER = "MEMBER";
-    public static final String ROLE_ADVISOR = "ADVISOR";
+
+    // Backward-compatible aliases for lightweight stub views
+    public static final String ROLE_ADMIN = ROLE_HIGH_COMMITTEE;
+    public static final String ROLE_EXCO = ROLE_COMMITTEE;
+    public static final String ROLE_ADVISOR = ROLE_CLUB_ADVISOR;
 
     private String id;
     private String userId;
@@ -33,8 +38,8 @@ public class RoleScope implements Serializable {
                      String advisorApprovalStatus, String updatedAt) {
         this.id = id;
         this.userId = userId;
-        this.roleCode = roleCode;
-        this.roleLabel = labelForRole(roleCode);
+        this.roleCode = normalizeRoleCode(roleCode);
+        this.roleLabel = labelForRole(this.roleCode);
         this.positionTitle = positionTitle;
         this.scopeType = scopeType;
         this.scopeTarget = scopeTarget;
@@ -43,17 +48,36 @@ public class RoleScope implements Serializable {
         this.updatedAt = updatedAt;
     }
 
-    public static String labelForRole(String code) {
+    public static String normalizeRoleCode(String code) {
         if (code == null) {
-            return "General Member";
+            return ROLE_MEMBER;
         }
         switch (code.trim().toUpperCase()) {
-            case ROLE_ADMIN:
-                return "High Committee (Admin)";
-            case ROLE_EXCO:
+            case "HIGH_COMMITTEE":
+            case "ADMIN":
+                return ROLE_HIGH_COMMITTEE;
+            case "COMMITTEE":
+            case "EXCO":
+                return ROLE_COMMITTEE;
+            case "CLUB_ADVISOR":
+            case "ADVISOR":
+                return ROLE_CLUB_ADVISOR;
+            case "MEMBER":
+            case "GENERAL_MEMBER":
+            default:
+                return ROLE_MEMBER;
+        }
+    }
+
+    public static String labelForRole(String code) {
+        String normalized = normalizeRoleCode(code);
+        switch (normalized) {
+            case ROLE_HIGH_COMMITTEE:
+                return "High Committee";
+            case ROLE_COMMITTEE:
                 return "Executive Committee (Exco)";
-            case ROLE_ADVISOR:
-                return "UMT Club Advisor";
+            case ROLE_CLUB_ADVISOR:
+                return "Club Advisor";
             case ROLE_MEMBER:
             default:
                 return "General Member";
@@ -81,8 +105,8 @@ public class RoleScope implements Serializable {
     }
 
     public void setRoleCode(String roleCode) {
-        this.roleCode = roleCode;
-        this.roleLabel = labelForRole(roleCode);
+        this.roleCode = normalizeRoleCode(roleCode);
+        this.roleLabel = labelForRole(this.roleCode);
     }
 
     public String getRoleLabel() {

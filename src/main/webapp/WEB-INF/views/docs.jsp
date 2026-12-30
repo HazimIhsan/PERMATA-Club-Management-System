@@ -6,9 +6,9 @@
 <div class="page-header">
     <div>
         <h2>UC-04: Manage Documentation &amp; Proposals</h2>
-        <p>Search multi-year club archives (Kertas Kerja, post-mortems, minutes) and upload new proposals for Advisor endorsement.</p>
+        <p>Lightweight club archive stub for program proposals, post-mortem reports, and meeting minutes.</p>
     </div>
-    <span class="badge badge-role">Actors: Exco · High Committee · UMT Club Advisor</span>
+    <span class="badge badge-role">Actors: Exco · High Committee · Club Advisor</span>
 </div>
 
 <!-- Search & Filter Bar (GET /uc/docs) -->
@@ -19,15 +19,15 @@
                 <label for="docKeywordInput">Keyword (Title, Program, Doc ID, File, Author)</label>
                 <input type="text" id="docKeywordInput" name="q" class="form-control"
                        value="<c:out value='${filterKeyword}'/>"
-                       placeholder="e.g., TechFest, Kertas Kerja, Kenyir, Post-Mortem...">
+                       placeholder="e.g., TechFest, Proposal, Kenyir, Post-Mortem...">
             </div>
 
             <div class="form-group">
                 <label for="docTypeFilter">Document Category</label>
                 <select id="docTypeFilter" name="type" class="form-control">
                     <option value="ALL" <c:if test="${filterType == 'ALL'}">selected</c:if>>All Document Types</option>
-                    <option value="Proposal (Kertas Kerja)" <c:if test="${filterType == 'Proposal (Kertas Kerja)'}">selected</c:if>>
-                        Proposal (Kertas Kerja)
+                    <option value="Program Proposal" <c:if test="${filterType == 'Program Proposal'}">selected</c:if>>
+                        Program Proposal
                     </option>
                     <option value="Post-Mortem Report" <c:if test="${filterType == 'Post-Mortem Report'}">selected</c:if>>
                         Post-Mortem Report
@@ -192,14 +192,14 @@
                 <div class="form-group">
                     <label for="uploadTitleInput">Document / Proposal Title *</label>
                     <input type="text" id="uploadTitleInput" name="title" class="form-control"
-                           placeholder="e.g., Kertas Kerja Bengkel Git & Linux 2026" required>
+                           placeholder="e.g., Program Proposal: Git & Linux Workshop 2026" required>
                 </div>
 
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="uploadTypeSelect">Document Type</label>
                         <select id="uploadTypeSelect" name="docType" class="form-control">
-                            <option value="Proposal (Kertas Kerja)">Proposal (Kertas Kerja)</option>
+                            <option value="Program Proposal">Program Proposal</option>
                             <option value="Post-Mortem Report">Post-Mortem Report</option>
                             <option value="Meeting Minutes">Meeting Minutes</option>
                             <option value="Official Letter">Official Letter</option>
@@ -236,7 +236,7 @@
                 <div class="form-group">
                     <label for="uploadFileNameInput">Recorded Archive Filename</label>
                     <input type="text" id="uploadFileNameInput" name="fileName" class="form-control"
-                           placeholder="e.g., Kertas_Kerja_Git_Workshop_2026.pdf">
+                           placeholder="e.g., Proposal_Git_Workshop_2026.pdf">
                 </div>
 
                 <div class="form-group">

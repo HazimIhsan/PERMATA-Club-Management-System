@@ -6,13 +6,13 @@
 
     <groupId>com.permata</groupId>
     <artifactId>permata-prototype</artifactId>
-    <version>0.3.0-PROTOTYPE</version>
+    <version>1.0.0</version>
     <packaging>war</packaging>
 
-    <name>PERMATA Club Management System (30% Prototype - PITA FYP UMT)</name>
+    <name>PERMATA Club Management System</name>
     <description>
-        30% Clickable MVC Web Prototype (JSP + Servlet + In-Memory Mock Store)
-        for PERMATA Club Management System at Universiti Malaysia Terengganu (UMT).
+        Database-backed JSP/Servlet MVC Web Application connected to MySQL (permata_db)
+        for PERMATA Club Management System on Apache Tomcat 9.
     </description>
 
     <properties>
@@ -39,11 +39,18 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- JSTL 1.2 (Bundled in WEB-INF/lib for pure tag-based MVC Views) -->
+        <!-- JSTL 1.2 (javax JSTL for Apache Tomcat 9.x) -->
         <dependency>
             <groupId>javax.servlet</groupId>
             <artifactId>jstl</artifactId>
             <version>1.2</version>
+        </dependency>
+
+        <!-- MySQL Connector/J JDBC Driver for XAMPP MySQL (permata_db) -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.4.0</version>
         </dependency>
     </dependencies>
 
